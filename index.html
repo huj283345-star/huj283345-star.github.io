@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08142a">
+  <meta name="description" content="走进稻垣足穗《一千一秒物语》的星夜。舒展星图，漫游港湾，翻阅小说导读与 Joey 的 AI 短片。">
+  <title>TARUHO · 足穗星图</title>
+  <link rel="icon" href="./art/sigil.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="./art/bay.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/moon.webp" fetchpriority="high">
+  <link rel="preload" as="font" href="./fonts/display.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./world.css">
+  <script src="./books.js" defer></script>
+  <script src="./film-durations.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-view="home">
+  <a class="skip" href="#atlas-title" id="skip">跳到星图</a>
+  <div class="backdrop" aria-hidden="true">
+    <img class="panorama" src="./art/bay.webp" alt="" fetchpriority="high">
+    <canvas id="firmament"></canvas><div class="shade"></div>
+  </div>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <header class="masthead">
+    <a class="brand" href="#home" aria-label="TARUHO 足穗星图首页"><img src="./art/sigil.svg" width="50" height="50" alt="">TARUHO</a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#home" aria-current="page"><i data-icon="chart"></i><span>星图</span></a>
+      <a href="#library"><i data-icon="library"></i><span>小说书库</span></a>
+      <a href="#films"><i data-icon="films"></i><span>AI 放映室</span></a>
+    </nav>
+    <div class="utilities">
+      <button class="sound" id="sound" aria-label="开启环境音" aria-pressed="false"><span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="sound-name">环境音</span></button>
+      <i class="rule"></i>
+      <button class="icon-button" id="fullscreen" aria-label="全屏" data-icon="full"></button>
+    </div>
+  </header>
+  <main>
+    <section class="sky-page" id="home" aria-labelledby="atlas-title">
+      <div id="star-chart" role="group" aria-label="天体星图，可拖动或缩放">
+        <div id="map-position">
+          <div class="map" id="map">
+            <div class="aura" aria-hidden="true"></div>
+            <div id="orrery" aria-hidden="true"></div>
+            <div id="bodies"></div>
+          </div>
+        </div>
+      </div>
+      <div class="frontispiece" id="front">
+        <div id="bookplate">
+          <p class="kicker" lang="en"><span>Cosmic Nostalgia</span></p>
+          <h1 id="atlas-title" tabindex="-1">足穗星图</h1>
+          <p class="subtitle">稻垣足穗<span class="dot">·</span>一千一秒物语</p>
+          <a class="entrance" href="./world.html" id="enter"><i data-icon="telescope" data-size="27"></i>潜入稻垣足穗的世界</a>
+        </div>
+        <article id="selection" hidden aria-live="polite"></article>
+      </div>
+      <div class="atlas-tools">
+        <button class="guide-button" id="help" aria-label="打开观测指南" title="观测指南">
+          <i class="guide-compass" data-icon="compass" data-size="33"></i>
+          <span class="desktop-guide">拖动星图<span class="lozenge"></span>点选星体</span><span class="mobile-guide">观测指南</span>
+        </button>
+        <button class="guide-button" id="exit-detail" hidden><i class="guide-compass" data-icon="chart" data-size="30"></i>回到全图</button>
+        <div class="scale" aria-label="调节星图">
+          <button class="icon-button" id="zoom-less" data-icon="minus" aria-label="缩小星图" title="缩小"></button>
+          <output id="magnification" aria-label="星图缩放比例">100%</output>
+          <button class="icon-button" id="zoom-more" data-icon="plus" aria-label="放大星图" title="放大"></button>
+          <i class="rule"></i>
+          <button class="icon-button" id="center" data-icon="reset" aria-label="复位星图" title="复位星图"></button>
+        </div>
+      </div>
+    </section>
+    <section id="library" class="archive" aria-labelledby="library-title" hidden>
+      <div class="folio">
+        <div class="folio-title">
+          <img src="./media/library-astrolabe.svg" width="92" height="80" alt="">
+          <div><p class="overline">The Library</p><h2 id="library-title" tabindex="-1">小说书库</h2></div>
+          <button class="icon-button folio-close" aria-label="返回星图" data-icon="close" data-size="27"></button>
+        </div>
+        <div class="library-layout">
+          <div class="library-index">
+            <label class="search"><i data-icon="search" data-size="22"></i><input type="search" id="book-search" placeholder="搜索中文或日文书名" aria-label="搜索中文或日文书名" autocomplete="off"></label>
+            <div id="groups" class="tabs" role="group" aria-label="作品分类"></div>
+            <div id="book-list" aria-label="作品目录"></div>
+          </div>
+          <article id="reading" aria-live="polite" tabindex="-1"></article>
+        </div>
+      </div>
+    </section>
+    <section id="films" class="archive" aria-labelledby="films-title" hidden>
+      <div class="folio">
+        <div class="folio-title">
+          <img src="./media/screening-projector.svg" width="92" height="80" alt="">
+          <div><p class="overline">The Screening Room</p><h2 id="films-title" tabindex="-1">AI 放映室</h2></div>
+          <button class="icon-button folio-close" aria-label="返回星图" data-icon="close" data-size="27"></button>
+        </div>
+        <div class="film-bar"><div id="film-filters" class="tabs" role="group" aria-label="影片分类"></div><output id="film-count"></output></div>
+        <div id="film-grid"></div>
+        <p class="byline">Joey 的足穗影像档案</p>
+      </div>
+    </section>
+  </main>
+  <dialog id="guide" class="dialog" aria-labelledby="guide-title">
+    <button class="icon-button dialog-close" aria-label="关闭指南" data-icon="close"></button>
+    <p class="overline">Observatory</p>
+    <h2 id="guide-title">观测指南</h2>
+    <p>拖动夜空，滚动或用双指缩放。点选一颗星体，便能从它的方向潜入港城。坐上飞艇，可以从屋脊上方出发。</p>
+    <div class="guide-index" id="guide-index"></div>
+    <p>用方向键移动星图，按 + 或 − 缩放，按 0 复位。按 Esc 可收起当前页面。</p>
+    <p class="colophon">这张星图取意于稻垣足穗《一千一秒物语》。星体旁的短句与港城中的手记均为本站原创。书库收录中文导读与原书查阅入口，放映室收藏 Joey 的影像作品。</p>
+  </dialog>
+  <dialog id="player" class="dialog" aria-labelledby="player-title">
+    <div class="player-head"><h2 id="player-title"></h2><button class="icon-button dialog-close" aria-label="关闭播放器" data-icon="close"></button></div>
+    <video id="movie" playsinline controls preload="none"></video>
+    <p id="caption"></p>
+    <p id="player-error" role="alert" hidden>影片未能载入。<button id="replay">重新载入</button></p>
+  </dialog>
+  <div class="iris" id="iris" aria-hidden="true"></div>
+</body>
+</html>
