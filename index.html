@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08142a">
-  <meta name="description" content="走进稻垣足穗《一千一秒物语》的星夜。舒展星图，漫游港湾，翻阅小说导读与 Joey 的 AI 短片。">
+  <meta name="description" content="走进稻垣足穗《一千一秒物语》的星夜。舒展星图，漫游港湾，阅读七十篇微型小说，观看 Joey 的 AI 短片。">
   <title>TARUHO · 足穗星图</title>
   <link rel="icon" href="./art/sigil.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="./art/bay.webp" fetchpriority="high">
@@ -12,10 +12,11 @@
   <link rel="preload" as="font" href="./fonts/display.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./base.css">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./world.css">
   <script src="./books.js" defer></script>
   <script src="./film-durations.js" defer></script>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=chapters"></script>
 </head>
 <body data-view="home">
   <a class="skip" href="#atlas-title" id="skip">跳到星图</a>
@@ -72,7 +73,7 @@
         </div>
       </div>
     </section>
-    <section id="library" class="archive" aria-labelledby="library-title" hidden>
+    <section id="library" class="archive" tabindex="-1" aria-labelledby="library-title" hidden>
       <div class="folio">
         <div class="folio-title">
           <img src="./media/library-astrolabe.svg" width="92" height="80" alt="">
@@ -80,12 +81,22 @@
           <button class="icon-button folio-close" aria-label="返回星图" data-icon="close" data-size="27"></button>
         </div>
         <div class="library-layout">
-          <div class="library-index">
-            <label class="search"><i data-icon="search" data-size="22"></i><input type="search" id="book-search" placeholder="搜索中文或日文书名" aria-label="搜索中文或日文书名" autocomplete="off"></label>
-            <div id="groups" class="tabs" role="group" aria-label="作品分类"></div>
-            <div id="book-list" aria-label="作品目录"></div>
-          </div>
-          <article id="reading" aria-live="polite" tabindex="-1"></article>
+          <aside class="library-index" aria-label="目录">
+            <div class="shelves" role="group" aria-label="选择目录">
+              <button type="button" id="shelf-stories" aria-controls="story-index" aria-pressed="true"><i data-icon="library" data-size="19"></i>本书篇目 <small>70</small></button>
+              <button type="button" id="shelf-books" aria-controls="work-index" aria-pressed="false">全部作品 <small>13</small></button>
+            </div>
+            <div id="story-index" class="directory">
+              <label class="search"><i data-icon="search" data-size="20"></i><input type="search" id="story-search" placeholder="搜索篇名或正文" aria-label="搜索篇名或正文" autocomplete="off"></label>
+              <nav id="story-list" aria-label="一千一秒物语篇目"></nav>
+            </div>
+            <div id="work-index" class="directory" hidden>
+              <label class="search"><i data-icon="search" data-size="20"></i><input type="search" id="book-search" placeholder="搜索中文或日文书名" aria-label="搜索中文或日文书名" autocomplete="off"></label>
+              <div id="groups" class="tabs" role="group" aria-label="作品分类"></div>
+              <div id="book-list" aria-label="作品目录"></div>
+            </div>
+          </aside>
+          <article id="reading" tabindex="-1"></article>
         </div>
       </div>
     </section>
@@ -109,7 +120,7 @@
     <p>拖动夜空，滚动或用双指缩放。点选一颗星体，便能从它的方向潜入港城。坐上飞艇，可以从屋脊上方出发。</p>
     <div class="guide-index" id="guide-index"></div>
     <p>用方向键移动星图，按 + 或 − 缩放，按 0 复位。按 Esc 可收起当前页面。</p>
-    <p class="colophon">这张星图取意于稻垣足穗《一千一秒物语》。星体旁的短句与港城中的手记均为本站原创。书库收录中文导读与原书查阅入口，放映室收藏 Joey 的影像作品。</p>
+    <p class="colophon">这张星图取意于稻垣足穗《一千一秒物语》。星体旁的短句与港城中的手记均为本站原创。书库收录《一千一秒物语》七十篇英译正文、中文导读与其他作品的查阅入口，放映室收藏 Joey 的影像作品。</p>
   </dialog>
   <dialog id="player" class="dialog" aria-labelledby="player-title">
     <div class="player-head"><h2 id="player-title"></h2><button class="icon-button dialog-close" aria-label="关闭播放器" data-icon="close"></button></div>

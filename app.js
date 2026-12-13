@@ -1,6 +1,7 @@
 import {byId as $, elem, svg, reduced, mountIcons, bindFullscreen} from './atlas-data.js'
 import {atlas} from './chart.js'
 import {films,duration} from './films.js'
+import {openLibrary} from './library.js'
 import {Soundscape} from './sound.js'
 
 mountIcons()
@@ -16,8 +17,7 @@ for(const dlg of document.querySelectorAll('dialog')){
   const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()
  })
 }
-const catalog=window.TARUHO_BOOKS||[]
-let current=catalog[0],group='',filmGroup='',activePage='home',world,loading,creating
+let filmGroup='',activePage='home',world,loading,creating
 function filters(node,names,fn){
  const tabs=['全部',...names].map((name,index)=>{
   const tab=elem('button','',name);tab.setAttribute('aria-pressed',String(index===0))
@@ -26,48 +26,6 @@ function filters(node,names,fn){
  })
  node.replaceChildren(...tabs)
 }
-function bookLink(title,url,primary){
- const a=elem('a',primary?'folio-link':'text-link',title)
- a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a
-}
-function read(book){
- const page=$('reading')
- if(!book){
-  page.replaceChildren(elem('p','no-match','没有找到作品。试试其他书名，或切换分类。'));return
- }
- const title=elem('h3','',book.title),jp=elem('p','jp',book.jp);jp.lang='ja'
- const head=elem('div','reader-head');head.append(elem('p','meta',book.group+'　·　'+book.year),title,jp)
- const links=elem('div','book-links')
- if(book.sampleUrl)links.append(bookLink('阅读授权试读',book.sampleUrl,true))
- links.append(bookLink('查看书目',book.url,!book.sampleUrl))
- const lead=elem('p','lead',book.description)
- const paragraphs=book.notes.map(s=>elem('p','paragraph',s))
- const label=elem('div','reading-label','中文导读');label.insertAdjacentHTML('afterbegin',svg('library',20))
- const again=elem('button','back-to-list','返回目录')
- again.onclick=()=>{$('library').scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});$('book-list').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
- page.replaceChildren(head,lead,label,...paragraphs,links,again);page.scrollTop=0
-}
-function drawBooks(){
- const norm=s=>s.normalize('NFKC').toLowerCase().replaceAll(' ','')
- const q=norm($('book-search').value.trim())
- const result=catalog.filter(b=>(!group||b.group===group)&&[b.title,b.jp,b.description].some(x=>norm(x).includes(q)))
- if(!result.includes(current))current=result[0]
- const rows=result.map(b=>{
-  const btn=elem('button','book-item');btn.setAttribute('aria-pressed',String(b===current))
-  btn.append(elem('span','',b.title),elem('small','',b.group))
-  btn.onclick=()=>{
-   current=b;rows.forEach(row=>row.setAttribute('aria-pressed',String(row===btn)));read(b)
-   if(innerWidth<801){$('reading').scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});$('reading').focus({preventScroll:true})}
-  }
-  return btn
- })
- $('book-list').replaceChildren(...rows)
- if(!rows.length)$('book-list').append(elem('p','empty','没有匹配的书目'))
- read(current)
-}
-filters($('groups'),new Set(catalog.map(b=>b.group)),name=>{group=name;drawBooks()})
-$('book-search').oninput=drawBooks;drawBooks()
-
 const movie=$('movie'),player=$('player')
 function play([id,title,,caption]){
  $('player-title').textContent=title;$('caption').textContent=caption;$('player-error').hidden=true
@@ -144,7 +102,10 @@ function route(){
   world?.pause();audio.scene('atlas');document.body.classList.remove('entering')
   document.querySelector('main').inert=false;document.querySelector('.masthead').inert=false
  }
- visit(['#library','#films'].includes(location.hash)?location.hash.slice(1):'home')
+ if(/^#library(?:\/|$)/.test(location.hash)){
+  if(activePage!=='library')visit('library')
+  openLibrary(location.hash)
+ }else visit(location.hash==='#films'?'films':'home')
 }
 document.addEventListener('click',e=>{
  const link=e.target.closest('a')
@@ -157,6 +118,7 @@ document.addEventListener('click',e=>{
 for(const btn of document.querySelectorAll('.folio-close'))btn.onclick=()=>{location.hash='#home'}
 window.addEventListener('popstate',route)
 document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented)return
  if(e.key==='Escape'&&activePage!=='home'&&activePage!=='world'&&!document.querySelector('dialog[open]')&&e.target.type!=='search')location.hash='#home'
 })
 route()
