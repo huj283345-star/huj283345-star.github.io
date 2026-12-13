@@ -1,4 +1,7 @@
 /* The night library. A numbered table of contents and one open leaf. */
+@font-face{font-family:'Taruho Song';src:url('./fonts/supplement-49.woff2') format('woff2');font-display:swap;font-weight:400 600;unicode-range:U+7AB8,U+7AA3}
+@font-face{font-family:'Taruho Song';src:url('./fonts/supplement-51.woff2') format('woff2');font-display:swap;font-weight:400 600;unicode-range:U+772C}
+@font-face{font-family:'Taruho Song';src:url('./fonts/supplement-80.woff2') format('woff2');font-display:swap;font-weight:400 600;unicode-range:U+549D}
 #library .folio{width:min(84vw,1310px)}
 #library .folio-title{padding-bottom:clamp(12px,2.1vh,23px);gap:20px}
 #library .folio-title h2{font-size:clamp(1.75rem,2.45vw,2.52rem)}
@@ -61,6 +64,7 @@
 .couplet+.couplet{margin-top:1.2em}
 .couplet .en-line{color:#c7d1df;font-size:.93em;margin-top:.2em}
 .couplet .cn-line{margin-bottom:.2em}
+.word-note{line-height:1.9;font-size:1rem;color:#e7d7b4;padding-left:1em;border-left:1px solid var(--hair);margin-top:1.6rem}
 .imprint{color:#bcc8d9;line-height:1.65;letter-spacing:.055em;font-size:.91rem;gap:.3rem 1.1rem;flex-wrap:wrap;margin-top:2rem}
 .imprint span:first-child{font:.79rem/1.65 Roman,serif;letter-spacing:.14em}
 .story-pager{justify-content:space-between;margin:1.4rem 0 1.6rem;border-block:1px solid var(--hair);padding:1.15rem 0;color:var(--gold);gap:8px}
@@ -119,6 +123,7 @@
  .type-tools button{width:36px}
  .book-prose{font-size:calc(1.15rem * var(--type-scale,1));line-height:1.71}
  .imprint{align-items:flex-start;flex-direction:column}
+ .book-prose .cn-line{font-size:calc(1.07rem * var(--type-scale,1));letter-spacing:.04em;line-height:1.99}
  .story-pager .paper-link{font-size:.93rem}
  .volume-info .book-links{gap:1.1rem}
 }

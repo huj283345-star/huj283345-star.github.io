@@ -7,8 +7,9 @@ const pad=n=>String(n).padStart(2,'0')
 const norm=s=>s.normalize('NFKD').toLowerCase().replace(/[\s\u0300-\u036f’'“”‘"·]/gu,'')
 const saved=(key,fallback)=>{try{return localStorage.getItem('taruho.read.'+key)||fallback}catch{return fallback}}
 const store=(key,value)=>{try{localStorage.setItem('taruho.read.'+key,String(value))}catch{}}
-let book=volume, chapter=stories[0],filter='',edition=saved('edition','en'),zoom=Number(saved('type','1'))
-if(!(zoom>=0&&zoom<=3))zoom=1
+let book=volume, chapter=stories[0],filter='',edition=saved('edition','cn'),zoom=Number(saved('type','1'))
+if(!Number.isInteger(zoom)||zoom<0||zoom>3)zoom=1
+if(!['cn','en','both'].includes(edition))edition='cn'
 const url=s=>'#library/'+pad(s.id)
 const storyIndex=stories.map(s=>({s,words:norm([pad(s.id),s.zh,s.title,s.guide,...s.body,...(s.cn||[])].join(' '))}))
 
@@ -189,10 +190,12 @@ function renderStory(){
  const body=elem('section','book-prose');body.id='prose';body.setAttribute('aria-label','正文')
  const article=elem('div','leaf')
  const imprint=elem('footer','imprint')
- imprint.append(elem('span','','1001-SECOND STORIES'),elem('span','','英译　Tricia Vita & Jeffrey Angles'))
+ imprint.append(elem('span','','1001-SECOND STORIES'),elem('span','','英译　Tricia Vita & Jeffrey Angles'),elem('span','','中文由本站据英译本转译'))
  const notes=elem('details','volume-info')
- notes.append(elem('summary','','全书导读与版本说明'),elem('p','paragraph','稻垣足穗《一千一秒物语》　1923。这里按 52 页英译册的顺序收录 70 篇。英译沿用底本的拼写、文内留白及少量残句，合并排版折行。中文篇名和导读由本站编写。'),...bookNotes(volume))
- article.append(head,guide,typeset(),body,imprint,pager(),notes)
+ notes.append(elem('summary','','全书导读与版本说明'),elem('p','paragraph','稻垣足穗《一千一秒物语》　1923。这里按 52 页英译册的顺序收录 70 篇。英译沿用底本的拼写、文内留白及少量残句，合并排版折行。中文正文由本站用 AI 据英译本转译，未经日文原本校勘。部分不清楚的文字以方括号标出。中文篇名和导读由本站编写。'),...bookNotes(volume))
+ article.append(head,guide,typeset(),body)
+ if(chapter.id===70)article.append(elem('aside','word-note','译注　英语 moonshine 既有月光之意，也可指私酿的酒或一派胡言。可与第 25 篇《私酿月光的人》对读。'))
+ article.append(imprint,pager(),notes)
  page.replaceChildren(article);displayText()
 }
 export function openLibrary(hash){
