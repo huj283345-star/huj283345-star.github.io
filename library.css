@@ -138,3 +138,18 @@
 }
 @media(max-width:350px){.shelves button{font-size:.9rem}.counter i{width:10px}.counter{gap:4px}.chapter-info{letter-spacing:0}.source-page{font-size:.74rem}.type-tools button{width:30px}}
 @media(prefers-reduced-motion:reduce){.glint,.leaf{animation:none}}
+
+/* The first edition stays visible at any type size. */
+.jp-edition,.source-excerpt{color:var(--gold);text-underline-offset:.32em;text-decoration:underline;text-decoration-color:var(--hair);font-size:.94rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
+.jp-edition:hover,.source-excerpt:hover{color:var(--paper);text-decoration-color:currentColor}
+.reading-variant{margin-top:1.1rem;font-size:.99rem;line-height:1.93;letter-spacing:.035em;color:#e4dac6}
+.reading-variant summary{color:var(--gold);cursor:pointer;min-height:40px;line-height:40px;letter-spacing:.08em}
+.reading-variant p{padding-left:1em;border-left:1px solid var(--hair);margin-top:.45em}
+.reading-variant a{margin-left:1em}
+.leaf{container-type:inline-size}
+@container(max-width:530px){.typeset .source-page{display:none}.typeset{column-gap:13px}.text-options{gap:13px}}
+@container(max-width:370px){.typeset{column-gap:10px;letter-spacing:0}.typeset .text-options{gap:11px}.typeset .edition,.jp-edition{font-size:.91rem}.type-tools button{width:31px}}
+@container(max-width:300px){.typeset .text-options{gap:8px}.typeset{column-gap:8px}.typeset .edition,.jp-edition{font-size:.86rem}.type-tools button{width:28px}}
+
+.type-tools button{white-space:nowrap;letter-spacing:0;padding:0;text-align:center}
+@container(max-width:370px){.type-tools button{font-size:1.04rem}}

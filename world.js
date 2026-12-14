@@ -336,7 +336,10 @@ export async function start(audio,leave){
    container.classList.add('revealing')
    if(!failed()){
     renderer.resize();audio.quiet(false)
-    if(id&&bodyById(id))look(id,true)
+    const destination=districts.find(d=>d.id===id)
+    if(destination){
+     clear();controls.lens=false;hideToast();eye.go(destination,true);showHints=world.time+8;teach(true)
+    }else if(id&&bodyById(id))look(id,true)
     else {eye.track=null;if(!entered&&!reduced.matches)eye.enter();showHints=world.time+10;teach(true)}
     entered=true
     focusCanvas();schedule()

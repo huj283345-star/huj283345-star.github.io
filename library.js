@@ -1,3 +1,5 @@
+import {editions,collation} from './editions.js'
+import {residentForStory} from './port-data.js'
 import {seal} from './plates.js'
 import {english,pick,readings,titleCase,languageLink} from './readers.js'
 import {byId as $,elem,svg} from './atlas-data.js'
@@ -121,10 +123,10 @@ function displayText(){
  const bilingual=edition==='both'&&chapter.cn
  const chinese=edition==='cn'&&chapter.cn
  const lines=chapter.body.map((v,i)=>{
-  const p=elem('p','en-line',v)
+  const p=elem('p','en-line',chapter.id===10?v.replace(/\s*\[ 斜体法文小字， 字迹较小 \]/,''):v)
   p.lang='en'
   if(!bilingual&&!chinese)return p
-  const cn=elem('p','cn-line',chapter.cn[i])
+  const cn=elem('p','cn-line',chapter.cn[i]);cn.lang='zh-CN'
   if(!bilingual)return cn
   const couple=elem('div','couplet');couple.append(cn,p);return couple
  })
@@ -141,8 +143,8 @@ function typeset(){
   }
  }else left.append(elem('span','source-label','英译正文'))
  const tools=elem('div','type-tools')
- const smaller=button('','A−',()=>resize(-1)),larger=button('','A＋',()=>resize(1))
- smaller.setAttribute('aria-label','减小字号');larger.setAttribute('aria-label','增大字号')
+ const smaller=button('','A−',()=>resize(-1)),larger=button('','A+',()=>resize(1))
+ smaller.setAttribute('aria-label',pick('减小字号','Smaller text'));larger.setAttribute('aria-label',pick('增大字号','Larger text'))
  function resize(delta){
   zoom=Math.max(0,Math.min(3,zoom+delta))
   if(delta)store('type',zoom)
@@ -152,11 +154,14 @@ function typeset(){
  resize(0)
  tools.append(smaller,larger)
  const source=elem('small','source-page','PDF　'+chapter.page+(chapter.end!==chapter.page?'–'+chapter.end:'')+pick(' 页',''))
- bar.append(left,source,tools)
+ const original=link('jp-edition',pick('日文原版','日本語'),editions.ndl)
+ original.title=pick('日本国立国会图书馆 · 1923 年版，影像阅览受限','1923 edition at the National Diet Library. Access restricted.')
+ original.setAttribute('aria-label',pick('日文初版影像，阅览受限，新窗口打开','Japanese first edition, restricted access, opens a new tab'))
+ bar.append(left,original,source,tools)
  return bar
 }
 function pager(){
- const nav=elem('nav','story-pager');nav.setAttribute('aria-label','篇目翻页')
+ const nav=elem('nav','story-pager');nav.setAttribute('aria-label',pick('篇目翻页','Story navigation'))
  const add=(s,pre)=>{
   if(!s){nav.append(elem('span'));return}
   const a=link('paper-link','',url(s))
@@ -165,7 +170,7 @@ function pager(){
  }
  add(stories[chapter.id-2],true)
  const toList=button('return-contents','',()=>{setShelf(true);$('story-search').focus({preventScroll:true})})
- toList.setAttribute('aria-label','返回本书篇目');toList.innerHTML=svg('library',24)
+ toList.setAttribute('aria-label',pick('返回本书篇目','Table of contents'));toList.innerHTML=svg('library',24)
  nav.append(toList);add(stories[chapter.id]||stories[0],false)
  return nav
 }
@@ -178,22 +183,36 @@ function renderStory(){
  const en=elem('p','original-title',pick(chapter.title,chapter.zh));en.lang=pick('en','zh-CN')
  head.append(info,elem('h3','',pick(chapter.zh,titleCase(chapter.title))),en)
  const guide=elem('section','story-guide');guide.append(guideTitle(),elem('p','guide-line',pick(chapter.guide,readings[chapter.id-1])))
- const body=elem('section','book-prose');body.id='prose';body.setAttribute('aria-label','正文')
+ const body=elem('section','book-prose');body.id='prose';body.setAttribute('aria-label',pick('正文','Story text'))
  const article=elem('div','leaf')
  const imprint=elem('footer','imprint')
- imprint.append(elem('span','','1001-SECOND STORIES'),elem('span','',pick('英译　','Translated by ' )+'Tricia Vita & Jeffrey Angles'),elem('span','',pick('中文由本站据英译本转译','Chinese adapted from the English translation')))
+ imprint.append(elem('span','','1001-SECOND STORIES'),elem('span','',pick('英译　','Translated by ' )+'Tricia Vita & Jeffrey Angles'),elem('span','',pick('本站中文重译 · 参校部分日文节选','Chinese retelling with selected Japanese passages consulted')))
  const notes=elem('details','volume-info')
- notes.append(elem('summary','',pick('全书导读与版本说明','Edition & sources')),elem('p','paragraph','稻垣足穗《一千一秒物语》　1923。这里按 52 页英译册的顺序收录 70 篇。英译沿用底本的拼写、文内留白及少量残句，合并排版折行。中文正文由本站用 AI 据英译本转译，未经日文原本校勘。部分不清楚的文字以方括号标出。中文篇名和导读由本站编写。'),...bookNotes(volume))
+ notes.append(elem('summary','',pick('全书导读与版本说明','Edition & sources')),
+  elem('p','paragraph',pick('稻垣足穗《一千一秒物语》初版于 1923 年。各版篇名、篇序和字句有异。这里依 Tricia Vita 与 Jeffrey Angles 的 52 页英译册编排，共七十篇。合并原册折行，第十篇的排印提示移至校记。本站借助 AI 从英译重译中文，参照可查的日文节选调整节奏、用词和部分情节，尚未逐篇核对日文全本。篇名与导读由本站编写。','First published in 1923. Titles and wording differ across editions. The order follows the 70 stories in the 52-page English translation by Tricia Vita and Jeffrey Angles. A typesetting annotation in story 10 has been moved to an editorial note. The AI-assisted Chinese text is based on this English copy, with selected passages checked against Japanese excerpts. It has not been collated with a complete Japanese edition.')),
+  elem('p','paragraph',pick('日本国立国会图书馆保存日文初版，影像阅览受限，海外读者无法使用个人送信服务。另附新潮社书目和河出文库选集的试读入口。','Access to the National Diet Library scan is restricted. Its individual transmission service is unavailable outside Japan. The other links lead to Shinchosha and a preview of a Kawade collection.')))
+ const sourceLinks=elem('div','reader-links')
+ for(const [key,cn,en] of [['access','初版馆藏说明','Library record'],['current','新潮社文库本','Shinchosha'],['sample','日文选集试读','Japanese preview']])sourceLinks.append(link('',pick(cn,en),editions[key]))
+ notes.append(sourceLinks)
+ if(!english)notes.append(...bookNotes(volume))
  article.append(head,guide,typeset(),body)
- if(chapter.id===70&&!english)article.append(elem('aside','word-note','译注　英语 moonshine 既有月光之意，也可指私酿的酒或一派胡言。可与第 25 篇《私酿月光的人》对读。'))
+ const note=collation[chapter.id]
+ if(note){
+  const [key,cn,en]=note,variant=elem('details','reading-variant')
+  variant.append(elem('summary','',key?pick('本篇校记 · 参照日文','Textual note · Japanese source'):pick('本篇校记 · 存疑处','Textual note · Uncertain reading')),elem('p','',pick(cn,en)))
+  if(key)variant.append(link('source-excerpt',pick(key==='contents'?'日文篇目':'查阅日文出处',key==='contents'?'Japanese contents':'Read the Japanese reference'),editions[key]))
+  article.append(variant)
+ }
  const more=elem('div','reader-links')
  const copy=button('share-story',pick('复制本篇链接','Copy story link'),async()=>{
   try{await navigator.clipboard.writeText(languageLink(english,url(chapter)));copy.textContent=pick('链接已复制','Link copied')}catch{
    const field=elem('input');field.value=languageLink(english,url(chapter));field.readOnly=true;copy.replaceWith(field);field.focus();field.select()
   }
  })
- more.append(link('',pick('认识足穗','About Taruho'),'#taruho'),link('',pick('日文原版 · 国会图书馆','Japanese edition · NDL'),'https://dl.ndl.go.jp/pid/977940'),copy)
- if(english)notes.replaceChildren(elem('summary','','Edition & sources'),elem('p','paragraph','First published in 1923. This reading room follows the 70 stories of the English text translated by Tricia Vita and Jeffrey Angles. The Chinese text is a separate adaptation. Access to the National Diet Library scan may require registration.'),link('text-link','Japanese publisher','https://www.shinchosha.co.jp/book/108601/'))
+ const subject=residentForStory(chapter.id)
+ more.append(link('',pick('认识足穗','About Taruho'),'#taruho'),
+  link('',subject?pick('图鉴 · '+subject.name[0],subject.name[1]+' · Portrait'):pick('世界图鉴','World guide'),subject?'#port/'+subject.id:'#port'),
+  link('',pick('日文选集试读','Japanese preview'),editions.sample),copy)
  article.append(imprint,pager(),more,notes)
  page.replaceChildren(article);displayText()
 }

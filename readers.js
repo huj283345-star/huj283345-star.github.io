@@ -25,7 +25,7 @@ A visitor whispers at the pillow. Only after the sigh does the fog suggest a nam
 The dark raincloud breaks into an unexpected pattern of stars and stripes.
 A London invention turns moonlight into liquor. Watch what slips back into the sky.
 At the Hotel du Comète, even the cellar floor seems to open onto the stars.
-Something tastes of cold milk. A yellow window cannot keep a straight face.
+A taste of something cold. A yellow window cannot keep a straight face.
 Yellow smoke interrupts a concert. When it clears, only the light is still performing.
 A tower spins its visitor out through the point of a cone.
 The policeman gives the distinction between stars and fireworks five full minutes of thought.

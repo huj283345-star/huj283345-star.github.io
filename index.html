@@ -19,12 +19,13 @@
   <link rel="preload" as="font" href="./fonts/display.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./base.css">
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./library.css?v=70cn">
+  <link rel="stylesheet" href="./library.css?v=port7">
   <link rel="stylesheet" href="./world.css">
   <link rel="stylesheet" href="./author.css">
+  <link rel="stylesheet" href="./port.css">
   <script src="./books.js" defer></script>
   <script src="./film-durations.js" defer></script>
-  <script type="module" src="./app.js?v=plates1"></script>
+  <script type="module" src="./app.js?v=harbour7"></script>
 </head>
 <body data-view="home">
   <a class="skip" href="#atlas-title" id="skip">跳到星图</a>
@@ -36,10 +37,11 @@
   <header class="masthead">
     <a class="brand" href="#home" aria-label="TARUHO 足穗星图首页"><img src="./art/sigil.svg" width="50" height="50" alt="">TARUHO</a>
     <nav class="nav" aria-label="主导航">
-      <a href="#home" aria-current="page"><i data-icon="chart"></i><span>星图</span></a>
-      <a href="#library"><i data-icon="library"></i><span>小说书库</span></a>
-      <a href="#films"><i data-icon="films"></i><span>AI 放映室</span></a>
-      <a href="#taruho"><i data-icon="note"></i><span>认识足穗</span></a>
+      <a href="#home" aria-current="page"><i data-icon="chart"></i><span>星图</span><strong data-en="Sky">星图</strong></a>
+      <a href="#library"><i data-icon="library"></i><span>小说书库</span><strong data-en="Read">书库</strong></a>
+      <a href="#port"><i data-icon="compass"></i><span>世界图鉴</span><strong data-en="World">图鉴</strong></a>
+      <a href="#films"><i data-icon="films"></i><span>AI 放映室</span><strong data-en="Films">放映</strong></a>
+      <a href="#taruho"><i data-icon="note"></i><span>认识足穗</span><strong data-en="Taruho">足穗</strong></a>
     </nav>
     <div class="utilities">
       <a id="language" lang="en" hreflang="en" href="?lang=en" aria-label="English reading room">EN</a>
@@ -160,11 +162,23 @@
           <h3 data-cn="从哪一篇读起" data-en="Where to begin">从哪一篇读起</h3>
           <div id="first-stories"></div>
         </div>
+        <a class="visit-harbour" href="#port" data-en="Explore the illustrated harbour and meet its residents">打开星港夜行图，认识画里的人</a>
         <details class="plate-index">
           <summary data-cn="看图选读 · 七十篇" data-en="The illustrated index · 70 stories">看图选读 · 七十篇</summary>
           <nav id="little-atlas" aria-label="插画目录"></nav>
         </details>
         <p class="intro-foot" data-cn="日文初版影像的阅览范围依日本国立国会图书馆规定。导读和图案为本站创作。" data-en="Access to the Japanese scan depends on library eligibility. Illustrations and reading notes are original to this site.">日文初版影像的阅览范围依日本国立国会图书馆规定。导读和图案为本站创作。</p>
+      </div>
+    </section>
+    <section id="port" class="archive" tabindex="-1" aria-labelledby="port-title" hidden>
+      <div class="port-inner">
+       <header class="port-head">
+         <div><p class="overline" data-en="An illustrated gazetteer">The Night Harbour</p><h2 id="port-title" tabindex="-1" data-en="The Night Harbour">星港夜行图</h2></div>
+         <span class="map-legend" data-en="Choose a landmark or a portrait">点一处地标，或翻看下方的人物像</span>
+         <button class="icon-button folio-close" aria-label="返回星图" data-icon="close" data-size="27"></button>
+       </header>
+       <div id="port-content"></div>
+       <p class="port-imprint" data-en="An imagined map after 1001-Second Stories. The landmarks, costumes and pairings are interpretations created for this atlas.">取意于《一千一秒物语》。星港的地理、人物造型与居所是本站的想象。</p>
       </div>
     </section>
     <section id="films" class="archive" aria-labelledby="films-title" hidden>

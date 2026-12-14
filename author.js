@@ -7,7 +7,7 @@ const set=(selector,txt)=>{const node=document.querySelector(selector);if(node)n
 function translateReader(){
  document.documentElement.lang='en'
  for(const node of document.querySelectorAll('[data-en]'))node.textContent=node.dataset.en
- for(const [hash,name] of Object.entries({home:'Atlas',library:'Library',films:'Films',taruho:'Taruho'}))set('.nav [href="#'+hash+'"] span',name)
+ for(const [hash,name] of Object.entries({home:'Atlas',library:'Library',films:'Films',port:'World',taruho:'Taruho'}))set('.nav [href="#'+hash+'"] span',name)
  set('#atlas-title','Taruho')
  set('.subtitle','1001-Second Stories')
  set('.desktop-guide','Drag the sky · Choose a star')

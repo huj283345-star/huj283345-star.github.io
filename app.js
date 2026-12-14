@@ -1,3 +1,4 @@
+import {openPort} from './port.js'
 import {initAuthor,openAuthor} from './author.js'
 import {byId as $, elem, svg, reduced, mountIcons, bindFullscreen} from './atlas-data.js'
 import {atlas} from './chart.js'
@@ -59,8 +60,9 @@ filters($('film-filters'),new Set(films.map(f=>f[2])),name=>{filmGroup=name;draw
 function visit(page){
  if(page==='films'&&!$('film-grid').children.length)drawFilms()
  if(player.open)player.close()
+ document.getElementById('map-study')?.close()
  if($('guide').open)$('guide').close()
- for(const name of ['home','films','library','taruho'])$(name).hidden=page!==name
+ for(const name of ['home','films','library','taruho','port'])$(name).hidden=page!==name
  document.querySelectorAll('.nav a').forEach(a=>{
   if(a.hash==='#'+page)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
@@ -106,7 +108,10 @@ function route(){
   world?.pause();audio.scene('atlas');document.body.classList.remove('entering')
   document.querySelector('main').inert=false;document.querySelector('.masthead').inert=false
  }
- if(/^#library(?:\/|$)/.test(location.hash)){
+ if(/^#port(?:\/|$)/.test(location.hash)){
+  if(activePage!=='port')visit('port')
+  openPort(location.hash)
+ }else if(/^#library(?:\/|$)/.test(location.hash)){
   if(activePage!=='library')visit('library')
   openLibrary(location.hash)
  }else visit(location.hash==='#taruho'?'taruho':location.hash==='#films'?'films':'home')
@@ -114,7 +119,7 @@ function route(){
 document.addEventListener('click',e=>{
  const link=e.target.closest('a')
  if(!link||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button!==0)return
- if(link.matches('.entrance')){
+ if(link.matches('.entrance,.to-walk')){
   e.preventDefault();if(activePage==='world')return
   history.pushState({fromAtlas:true},'',link.href);route()
  }else if(link.matches('.nav a,.brand')&&link.hash==='#home')starMap.reset()
