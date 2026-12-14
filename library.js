@@ -1,3 +1,5 @@
+import {seal} from './plates.js'
+import {english,pick,readings,titleCase,languageLink} from './readers.js'
 import {byId as $,elem,svg} from './atlas-data.js'
 import {stories} from './stories.js'
 
@@ -7,7 +9,7 @@ const pad=n=>String(n).padStart(2,'0')
 const norm=s=>s.normalize('NFKD').toLowerCase().replace(/[\s\u0300-\u036f’'“”‘"·]/gu,'')
 const saved=(key,fallback)=>{try{return localStorage.getItem('taruho.read.'+key)||fallback}catch{return fallback}}
 const store=(key,value)=>{try{localStorage.setItem('taruho.read.'+key,String(value))}catch{}}
-let book=volume, chapter=stories[0],filter='',edition=saved('edition','cn'),zoom=Number(saved('type','1'))
+let book=volume, chapter=stories[0],filter='',edition=english?'en':saved('edition','cn'),zoom=Number(saved('type','1'))
 if(!Number.isInteger(zoom)||zoom<0||zoom>3)zoom=1
 if(!['cn','en','both'].includes(edition))edition='cn'
 const url=s=>'#library/'+pad(s.id)
@@ -56,9 +58,9 @@ function drawStories(){
  const result=storyIndex.filter(row=>!query||row.words.includes(query))
  list.replaceChildren(...result.map(({s})=>{
   const row=link('chapter-link','',url(s))
-  const k=elem('span','chapter-num',pad(s.id)),n=elem('span','chapter-name',s.zh)
+  const k=elem('span','chapter-num',pad(s.id)),n=elem('span','chapter-name',pick(s.zh,titleCase(s.title)))
   row.append(k,n)
-  row.title=s.title
+  row.title=pick(s.title,s.zh)
   if(book===volume&&s===chapter){
    const star=elem('span','chapter-star','✦');star.setAttribute('aria-hidden','true')
    row.setAttribute('aria-current','page');row.append(star)
@@ -95,24 +97,10 @@ directory.addEventListener('click',event=>{
  }
 })
 
-function guideTitle(){
+function guideTitle(id=chapter.id){
  const h=elem('h4','reading-label')
- h.innerHTML=`<svg class="little-visitor" aria-hidden="true" viewBox="0 0 52 44" fill="none" stroke="currentColor" stroke-linecap="round">
-  <path d="M2 12Q9 13 16 17M1 19L12 21M6 26L16 25M11 33L18 30" opacity=".76"/>
-  <g transform="rotate(9 30 21)">
-  <path d="M28 5Q30 1 32 5L36 14L47 16Q50 17 47 20L39 27L40 37Q40 40 37 38L29 33L19 38Q16 39 17 35L19 26L12 18Q10 15 14 15L24 14Z" fill="#f4ce82" stroke="#ffecb1" stroke-width="1.4"/>
-  <g stroke="#5e3927" stroke-width="1.65"><path d="M25.5 20.7v2.1m8.3-2.1v2.1M27.5 26q2.2 2.7 4.4 0"/></g>
-  <path d="M21.5 24.7h2.7m10.8 0h2.7" stroke="#db845b" stroke-width="2"/>
-  </g><path d="M13 1v8m-4-4h8M47 30v7m-3-3.5h6" class="glint"/>
-  </svg><span>中文导读</span><span class="guideline" aria-hidden="true"></span>
-  <svg class="little-sky" aria-hidden="true" viewBox="0 0 204 45" fill="none" stroke="currentColor" stroke-width="1">
-   <path opacity=".56" d="M1 22Q37 22 61 11T104 19T162 25M51 29L91 11L119 30L145 10L162 25" stroke-dasharray="2.4 3"/>
-   <g fill="currentColor" stroke="none"><circle cx="50" cy="29" r="1.9"/><circle cx="91" cy="11" r="1.9"/><circle cx="145" cy="10" r="1.65"/><circle cx="162" cy="25" r="1.2"/><circle cx="28" cy="26" r="1.25"/><circle cx="62" cy="10" r="1.15"/><circle cx="126" cy="7" r=".9"/><circle cx="99" cy="37" r="1"/><circle cx="191" cy="13" r="1.5"/>
-   <path class="glint" d="M119 21Q120 29 126 30Q120 31 119 39Q118 31 112 30Q118 29 119 21M75 17Q76 22 81 23Q76 24 75 29Q74 24 69 23Q74 22 75 17M26 10l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
-   <path fill="#f9d993" d="M181 3a18.3 18.3 0 1 0 17 29C181 36 171 18 181 3Z"/></g>
-   <path stroke="#825036" d="M166 21q2 2 4 0m4-1q1.7 1.9 3.4-.4M171 25q2 2.3 4.6-.9" stroke-linecap="round" stroke-width="1.35"/>
-   <path d="M193 15v11m-5.5-5.5h11M12 20l2 2-2 2-2-2z" class="glint"/>
-  </svg>`
+ h.innerHTML=seal(id)
+ if(english)h.querySelector('span').textContent="Reading note"
  return h
 }
 function bookNotes(b){
@@ -126,7 +114,7 @@ function renderBook(){
  const jp=elem('p','jp',book.jp);jp.lang='ja'
  head.append(elem('p','meta',book.group+'　·　'+book.year),elem('h3','',book.title),jp)
  const back=button('back-to-list','返回作品目录',()=>{setShelf(false);$('shelf-books').focus({preventScroll:true})})
- page.replaceChildren(head,guideTitle(),...bookNotes(book),back)
+ page.replaceChildren(head,guideTitle(70+catalogue.indexOf(book)),...bookNotes(book),back)
 }
 function displayText(){
  const text=$('prose')
@@ -147,8 +135,8 @@ function typeset(){
  const bar=elem('div','typeset')
  const left=elem('div','text-options')
  if(chapter.cn){
-  for(const [value,title] of [['cn','中文'],['en','英文'],['both','对照']]){
-   const b=button('edition',title,()=>{edition=value;store('edition',value);displayText()})
+  for(const [value,title] of [['cn',pick('中文','中文')],['en',pick('英文','English')],['both',pick('对照','Parallel')]]){
+   const b=button('edition',title,()=>{edition=value;if(!english)store('edition',value);displayText()})
    b.dataset.edition=value;left.append(b)
   }
  }else left.append(elem('span','source-label','英译正文'))
@@ -163,7 +151,7 @@ function typeset(){
  }
  resize(0)
  tools.append(smaller,larger)
- const source=elem('small','source-page','PDF　'+chapter.page+(chapter.end!==chapter.page?'–'+chapter.end:'')+' 页')
+ const source=elem('small','source-page','PDF　'+chapter.page+(chapter.end!==chapter.page?'–'+chapter.end:'')+pick(' 页',''))
  bar.append(left,source,tools)
  return bar
 }
@@ -172,7 +160,7 @@ function pager(){
  const add=(s,pre)=>{
   if(!s){nav.append(elem('span'));return}
   const a=link('paper-link','',url(s))
-  a.append(elem('small','',pre?'上一篇':s.id===1?'回到首篇':'下一篇'),elem('span','',s.zh))
+  a.append(elem('small','',pre?pick('上一篇','Previous'):s.id===1?pick('回到首篇','First story'):pick('下一篇','Next')),elem('span','',pick(s.zh,titleCase(s.title))))
   nav.append(a)
  }
  add(stories[chapter.id-2],true)
@@ -186,19 +174,27 @@ function renderStory(){
  const info=elem('div','chapter-info')
  const counter=elem('span','counter')
  counter.append(elem('b','',pad(chapter.id)),elem('i'),elem('span','',String(stories.length)))
- info.append(elem('span','','稻垣足穗　·　'+volume.title),counter)
- const en=elem('p','original-title',chapter.title);en.lang='en'
- head.append(info,elem('h3','',chapter.zh),en)
- const guide=elem('section','story-guide');guide.append(guideTitle(),elem('p','guide-line',chapter.guide))
+ info.append(link('author-name',pick('稻垣足穗　·　'+volume.title,'Inagaki Taruho　·　1001-Second Stories'),'#taruho'),counter)
+ const en=elem('p','original-title',pick(chapter.title,chapter.zh));en.lang=pick('en','zh-CN')
+ head.append(info,elem('h3','',pick(chapter.zh,titleCase(chapter.title))),en)
+ const guide=elem('section','story-guide');guide.append(guideTitle(),elem('p','guide-line',pick(chapter.guide,readings[chapter.id-1])))
  const body=elem('section','book-prose');body.id='prose';body.setAttribute('aria-label','正文')
  const article=elem('div','leaf')
  const imprint=elem('footer','imprint')
- imprint.append(elem('span','','1001-SECOND STORIES'),elem('span','','英译　Tricia Vita & Jeffrey Angles'),elem('span','','中文由本站据英译本转译'))
+ imprint.append(elem('span','','1001-SECOND STORIES'),elem('span','',pick('英译　','Translated by ' )+'Tricia Vita & Jeffrey Angles'),elem('span','',pick('中文由本站据英译本转译','Chinese adapted from the English translation')))
  const notes=elem('details','volume-info')
- notes.append(elem('summary','','全书导读与版本说明'),elem('p','paragraph','稻垣足穗《一千一秒物语》　1923。这里按 52 页英译册的顺序收录 70 篇。英译沿用底本的拼写、文内留白及少量残句，合并排版折行。中文正文由本站用 AI 据英译本转译，未经日文原本校勘。部分不清楚的文字以方括号标出。中文篇名和导读由本站编写。'),...bookNotes(volume))
+ notes.append(elem('summary','',pick('全书导读与版本说明','Edition & sources')),elem('p','paragraph','稻垣足穗《一千一秒物语》　1923。这里按 52 页英译册的顺序收录 70 篇。英译沿用底本的拼写、文内留白及少量残句，合并排版折行。中文正文由本站用 AI 据英译本转译，未经日文原本校勘。部分不清楚的文字以方括号标出。中文篇名和导读由本站编写。'),...bookNotes(volume))
  article.append(head,guide,typeset(),body)
- if(chapter.id===70)article.append(elem('aside','word-note','译注　英语 moonshine 既有月光之意，也可指私酿的酒或一派胡言。可与第 25 篇《私酿月光的人》对读。'))
- article.append(imprint,pager(),notes)
+ if(chapter.id===70&&!english)article.append(elem('aside','word-note','译注　英语 moonshine 既有月光之意，也可指私酿的酒或一派胡言。可与第 25 篇《私酿月光的人》对读。'))
+ const more=elem('div','reader-links')
+ const copy=button('share-story',pick('复制本篇链接','Copy story link'),async()=>{
+  try{await navigator.clipboard.writeText(languageLink(english,url(chapter)));copy.textContent=pick('链接已复制','Link copied')}catch{
+   const field=elem('input');field.value=languageLink(english,url(chapter));field.readOnly=true;copy.replaceWith(field);field.focus();field.select()
+  }
+ })
+ more.append(link('',pick('认识足穗','About Taruho'),'#taruho'),link('',pick('日文原版 · 国会图书馆','Japanese edition · NDL'),'https://dl.ndl.go.jp/pid/977940'),copy)
+ if(english)notes.replaceChildren(elem('summary','','Edition & sources'),elem('p','paragraph','First published in 1923. This reading room follows the 70 stories of the English text translated by Tricia Vita and Jeffrey Angles. The Chinese text is a separate adaptation. Access to the National Diet Library scan may require registration.'),link('text-link','Japanese publisher','https://www.shinchosha.co.jp/book/108601/'))
+ article.append(imprint,pager(),more,notes)
  page.replaceChildren(article);displayText()
 }
 export function openLibrary(hash){
@@ -212,7 +208,7 @@ export function openLibrary(hash){
   if(!storyIndex[chapter.id-1].words.includes(norm($('story-search').value)))$('story-search').value=''
   store('position',chapter.id);renderStory()
  }else renderBook()
- document.title=(inVolume?chapter.zh+' · ':'')+book.title+' · 足穗星图'
+ document.title=english&&inVolume?titleCase(chapter.title)+' · Inagaki Taruho':(inVolume?chapter.zh+' · ':'')+book.title+' · 足穗星图'
  page.dataset.mode=inVolume?'story':'guide'
  drawBooks();drawStories();setShelf(inVolume,false)
  shelf.scrollTop=0

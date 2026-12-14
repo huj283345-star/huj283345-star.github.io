@@ -1,3 +1,4 @@
+import {initAuthor,openAuthor} from './author.js'
 import {byId as $, elem, svg, reduced, mountIcons, bindFullscreen} from './atlas-data.js'
 import {atlas} from './chart.js'
 import {films,duration} from './films.js'
@@ -9,6 +10,7 @@ const audio=new Soundscape()
 audio.bind($('sound'));bindFullscreen($('fullscreen'))
 if($('fullscreen').hidden)document.querySelector('.utilities .rule').hidden=true
 const starMap=atlas()
+initAuthor()
 document.addEventListener('atlas:select',e=>audio.chime(e.detail.id))
 $('help').onclick=()=>$('guide').showModal()
 for(const dlg of document.querySelectorAll('dialog')){
@@ -58,13 +60,15 @@ function visit(page){
  if(page==='films'&&!$('film-grid').children.length)drawFilms()
  if(player.open)player.close()
  if($('guide').open)$('guide').close()
- for(const name of ['home','films','library'])$(name).hidden=page!==name
+ for(const name of ['home','films','library','taruho'])$(name).hidden=page!==name
  document.querySelectorAll('.nav a').forEach(a=>{
   if(a.hash==='#'+page)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  })
  activePage=page;document.body.dataset.view=page
  document.title=page==='home'?'TARUHO · 足穗星图':(page==='library'?'小说书库':'AI 放映室')+' · TARUHO'
+ if(page==='taruho')openAuthor()
+ if(document.documentElement.lang==='en'&&page!=='taruho')document.title=({home:'Taruho Atlas',library:'Library',films:'Screening room'})[page]+' · Inagaki Taruho'
  starMap.show(page==='home')
  if(page!=='home'){$(page).scrollTop=0;$(page+'-title').focus({preventScroll:true})}
 }
@@ -105,7 +109,7 @@ function route(){
  if(/^#library(?:\/|$)/.test(location.hash)){
   if(activePage!=='library')visit('library')
   openLibrary(location.hash)
- }else visit(location.hash==='#films'?'films':'home')
+ }else visit(location.hash==='#taruho'?'taruho':location.hash==='#films'?'films':'home')
 }
 document.addEventListener('click',e=>{
  const link=e.target.closest('a')
