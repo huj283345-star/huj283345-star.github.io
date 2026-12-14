@@ -59,7 +59,10 @@ function drawStories(){
   const k=elem('span','chapter-num',pad(s.id)),n=elem('span','chapter-name',s.zh)
   row.append(k,n)
   row.title=s.title
-  if(book===volume&&s===chapter){row.setAttribute('aria-current','page');row.append(elem('span','chapter-star','✦'))}
+  if(book===volume&&s===chapter){
+   const star=elem('span','chapter-star','✦');star.setAttribute('aria-hidden','true')
+   row.setAttribute('aria-current','page');row.append(star)
+  }
   return row
  }))
  empty(list)
@@ -169,7 +172,7 @@ function pager(){
  const add=(s,pre)=>{
   if(!s){nav.append(elem('span'));return}
   const a=link('paper-link','',url(s))
-  a.append(elem('small','',pre?'←　上一篇':s.id===1?'回到首篇　↺':'下一篇　→'),elem('span','',s.zh))
+  a.append(elem('small','',pre?'上一篇':s.id===1?'回到首篇':'下一篇'),elem('span','',s.zh))
   nav.append(a)
  }
  add(stories[chapter.id-2],true)
@@ -204,6 +207,8 @@ export function openLibrary(hash){
  const inVolume=book===volume
  if(inVolume){
   chapter=stories[Number(parts[1]||saved('position','1'))-1]||stories[0]
+  // Make a shared URL or a Back navigation point to this exact leaf, even after reading ahead.
+  if(!parts[1])history.replaceState(history.state,'',url(chapter))
   if(!storyIndex[chapter.id-1].words.includes(norm($('story-search').value)))$('story-search').value=''
   store('position',chapter.id);renderStory()
  }else renderBook()
