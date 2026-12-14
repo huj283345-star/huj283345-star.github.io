@@ -6,6 +6,16 @@ import {pick,english,titleCase} from './readers.js'
 const words=pair=>pair[english?1:0],pad=n=>String(n).padStart(2,'0')
 const image=(art,alt='')=>{const i=elem('img');i.src='./art/'+art+'.webp';i.alt=alt;i.draggable=false;return i}
 function anchor(hash,cls,caption=''){const a=elem('a',cls,caption);a.href=hash;return a}
+// A reading session should never pay for a port visit the reader did not choose.
+let preview
+function prepareMap(){
+ if(!preview)preview=image(harbourArt)
+}
+for(const ev of ['pointerover','focusin','touchstart']){
+ document.addEventListener(ev,e=>{
+  if(!preview && e.target?.closest?.('a[href^="#port"]'))prepareMap()
+ },{passive:true})
+}
 const select=id=>'#port/'+id
 const profile=id=>residents.find(c=>c.id===id)||residents[0]
 const label=(el,txt)=>{el.setAttribute('aria-label',txt);el.title=txt;return el}
@@ -16,7 +26,12 @@ function construct(){
  const page=$('port-content')
  const left=elem('div','map-side'),plate=elem('div','city-plate')
  const full=pick('星港鸟瞰图，灯坂通往钟楼和码头，海面横跨一座铁桥，天文台在右岸。','The bridge to the left, the clock tower below, and the observatory on the right bank of the harbour.')
- plate.append(image(harbourArt,full))
+ const ink=image(harbourArt,full)
+ ink.fetchPriority='high'
+ const reveal=()=>ink.classList.add('resolved')
+ ink.onload=reveal;ink.onerror=()=>ink.classList.add('missing')
+ if(ink.complete&&ink.naturalWidth)reveal()
+ plate.append(ink)
  pins=landmarks.map((p,i)=>{
   const who=residents.find(a=>a.place===p.id)
   const a=anchor(select(who.id),'city-pin')
