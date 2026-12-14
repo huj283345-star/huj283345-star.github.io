@@ -1,3 +1,4 @@
+import {prepareHarbour} from './approach.js'
 import {openPort} from './port.js'
 import {initAuthor,openAuthor} from './author.js'
 import {byId as $, elem, svg, reduced, mountIcons, bindFullscreen} from './atlas-data.js'
@@ -79,24 +80,35 @@ function loadWorld(){
  return loading
 }
 let entranceToken=0
+function backFromNight(){
+ if(history.state?.fromAtlas)history.back()
+ else{history.replaceState(null,'','./#home');route()}
+}
+const waitLayer=$('iris')
+$('leave-loading').onclick=backFromNight
+function waitForNight(wait){
+ waitLayer.inert=!wait;waitLayer.setAttribute('aria-hidden',String(!wait))
+ document.body.classList.toggle('entering',wait)
+}
 async function enterWorld(focus){
  const token=++entranceToken
  if(player.open)player.close()
  if($('guide').open)$('guide').close()
  activePage='world';audio.scene('world')
- document.body.classList.add('entering')
+ waitForNight(true)
+ if(!creating)prepareHarbour()
  try{
   const [{start}]=await Promise.all([loadWorld(),new Promise(r=>setTimeout(r,reduced.matches?0:695))])
   if(token!==entranceToken)return
   starMap.show(false);document.body.dataset.view='world'
   document.querySelector('main').inert=true;document.querySelector('.masthead').inert=true
-  if(!creating)creating=start(audio,()=>{if(history.state?.fromAtlas)history.back();else{history.replaceState(null,'','./#home');route()}})
+  if(!creating)creating=start(audio,backFromNight)
   world=await creating
   if(token!==entranceToken)return
-  world.show(focus);document.body.classList.remove('entering')
+  world.show(focus);waitForNight(false)
  }catch(error){
   console.error(error)
-  if(token===entranceToken){document.body.classList.remove('entering');audio.scene('atlas');document.body.dataset.view='home';starMap.show(true);location.replace('./world.html'+location.search)}
+  if(token===entranceToken){waitForNight(false);audio.scene('atlas');document.body.dataset.view='home';starMap.show(true);location.replace('./world.html'+location.search)}
  }
 }
 function route(){
@@ -105,7 +117,7 @@ function route(){
  }
  ++entranceToken
  if(activePage==='world'){
-  world?.pause();audio.scene('atlas');document.body.classList.remove('entering')
+  world?.pause();audio.scene('atlas');waitForNight(false)
   document.querySelector('main').inert=false;document.querySelector('.masthead').inert=false
  }
  if(/^#port(?:\/|$)/.test(location.hash)){
@@ -128,6 +140,7 @@ for(const btn of document.querySelectorAll('.folio-close'))btn.onclick=()=>{loca
 window.addEventListener('popstate',route)
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented)return
+ if(e.key==='Escape'&&document.body.classList.contains('entering')){e.preventDefault();backFromNight();return}
  if(e.key==='Escape'&&activePage!=='home'&&activePage!=='world'&&!document.querySelector('dialog[open]')&&e.target.type!=='search')location.hash='#home'
 })
 route()

@@ -8,12 +8,12 @@
  <title>星夜漫游 · TARUHO</title>
  <link rel="icon" href="./art/sigil.svg" type="image/svg+xml">
  <link rel="stylesheet" href="./base.css">
- <link rel="stylesheet" href="./world.css">
+ <link rel="stylesheet" href="./world.css?v=3">
  <link rel="modulepreload" href="./vendor/three.js">
  <link rel="preload" as="image" href="./art/nocturne.webp">
 </head>
 <body data-view="world" class="direct-world">
- <div class="world-loading" id="world-load"><img src="./art/sigil.svg" width="70" height="70" alt=""><span>星港入夜</span></div>
+ <div class="world-loading" id="world-load"><img src="./art/sigil.svg" width="70" height="70" alt=""><span id="approach-status" role="status">星港入夜</span><a id="leave-loading" href="./#home">返回星图</a></div>
  <noscript>请在浏览器中启用 JavaScript 后漫游星港。</noscript>
  <script type="module" src="./walk.js"></script>
 </body></html>

@@ -1,3 +1,4 @@
+import {paintedPlate} from '../approach.js'
 import {Moonlight} from './moonlight.js'
 import {fovFor,Sampling} from './runtime.js'
 import * as T from '../vendor/three.js'
@@ -10,8 +11,7 @@ import {TAU} from './geography.js'
 
 const uniform=value=>({value})
 async function texture(name){
- const image=new Image()
- image.src=new URL('../art/'+name+'.webp',import.meta.url).href
+ const image=paintedPlate(name)
  await image.decode()
  const t=new T.Texture(image);t.needsUpdate=true;t.colorSpace=T.NoColorSpace
  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter

@@ -20,12 +20,12 @@
   <link rel="stylesheet" href="./base.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./library.css?v=port7">
-  <link rel="stylesheet" href="./world.css">
+  <link rel="stylesheet" href="./world.css?v=3">
   <link rel="stylesheet" href="./author.css">
   <link rel="stylesheet" href="./port.css?v=2">
   <script src="./books.js" defer></script>
   <script src="./film-durations.js" defer></script>
-  <script type="module" src="./app.js?v=harbour7b"></script>
+  <script type="module" src="./app.js?v=harbour7c"></script>
 </head>
 <body data-view="home">
   <a class="skip" href="#atlas-title" id="skip">跳到星图</a>
@@ -209,6 +209,9 @@
     <p id="caption"></p>
     <p id="player-error" role="alert" hidden>影片未能载入。<button id="replay">重新载入</button></p>
   </dialog>
-  <div class="iris" id="iris" aria-hidden="true"></div>
+  <div class="iris" id="iris" aria-hidden="true" inert>
+    <div class="approach-tools"><span role="status" id="approach-status" data-en="Preparing the harbour">星港入夜</span>
+    <button id="leave-loading" data-en="Go back">返回上一页</button></div>
+  </div>
 </body>
 </html>

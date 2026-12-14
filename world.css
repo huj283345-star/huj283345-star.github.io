@@ -125,3 +125,11 @@ kbd{font:400 .875rem/1 var(--display);display:inline-flex;align-items:center;jus
  .w-caption,.w-toast{bottom:calc(var(--b) + 42px);min-height:42px;padding:8px 20px}
  .joystick{height:85px;width:85px;bottom:calc(var(--b) + 48px)}
 }
+
+/* A reversible transition, with progress tied to the eight painted plates. */
+body.entering .iris{pointer-events:auto;background:linear-gradient(#040d22ba,#02091ec7),url('./art/bay.webp') center bottom/cover}
+.approach-tools{position:absolute;top:calc(50% + 52px);left:0;right:0;text-align:center;display:grid;justify-items:center;gap:12px;color:var(--paper);font:1.17rem/1.6 var(--body);letter-spacing:.13em}
+#leave-loading{display:inline-grid;place-items:center;color:var(--gold);font:1rem/1.4 var(--body);letter-spacing:.075em;min-height:44px;padding:.4em 1.05em;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--hair);pointer-events:auto;touch-action:manipulation}
+#leave-loading:hover{color:white}
+.iris[aria-hidden=true] #leave-loading{pointer-events:none}
+@media(max-height:390px){.approach-tools{top:calc(50% + 38px);gap:0}.world-loading{gap:12px}}
